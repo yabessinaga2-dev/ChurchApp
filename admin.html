@@ -1,0 +1,27 @@
+// Fungsi ini dipanggil tepat setelah jemaat baru selesai register
+async function generateNomorJemaat(database) {
+    // 1. Cari user terakhir yang mendaftar di database
+    let lastUser = await database.collection('users')
+                                 .orderBy('nomor_jemaat', 'desc')
+                                 .limit(1)
+                                 .get();
+
+    let nomorBaru;
+
+    if (lastUser.empty) {
+        // Jika gereja belum punya data sama sekali, mulai dari 001
+        nomorBaru = "AHC-001";
+    } else {
+        // Ambil nomor terakhir (misal: "AHC-152")
+        let lastNomor = lastUser.docs[0].data().nomor_jemaat; 
+        
+        // Pisahkan teks "AHC-" dan angkanya
+        let angkaTerakhir = parseInt(lastNomor.split('-')[1]); 
+        
+        // Tambahkan 1 dan jadikan format 3 digit (152 + 1 = 153 -> AHC-153)
+        let angkaBaru = (angkaTerakhir + 1).toString().padStart(3, '0');
+        nomorBaru = `AHC-${angkaBaru}`;
+    }
+
+    return nomorBaru;
+}
